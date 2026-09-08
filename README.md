@@ -329,39 +329,11 @@ plt.show()
 env.close()
 ```
 
-## The uploaded notebook already contains the corresponding display and learning-curve structure, including the `4 × 4` reshaping, policy symbols, last-1000-episode reward calculation, and moving-average plot.
-
 ## Output
 
-The exact numerical Q-table can vary because SARSA uses exploration and random actions. A typical output format is:
+<img width="667" height="680" alt="image" src="https://github.com/user-attachments/assets/ef840a86-5345-4243-b589-f8b38b17cc46" />
 
-```text
-Final Q-table:
-[[0.000 0.000 0.000 0.000]
- [0.000 0.000 0.000 0.000]
- [0.000 0.000 0.000 0.000]
- ...
-]
-
-Estimated State-Value Function:
-[[0.000 0.000 0.000 0.000]
- [0.000 0.000 0.000 0.000]
- [0.000 0.000 0.000 0.000]
- ...
-]
-
-Learned Policy:
-[['R' 'D' 'L' 'D']
- ['R' 'L' 'D' 'L']
- ['R' 'D' 'L' 'L']
- ['L' 'R' 'R' 'U']]
-
-Average reward over last 1000 episodes: 0.x
-```
-
-The actual values should be taken from the output produced when the notebook is executed; they should not be manually hard-coded.
-
----
+<img width="1027" height="582" alt="image" src="https://github.com/user-attachments/assets/5e8831a9-aac2-41bc-90ff-8db789f11fb2" />
 
 ## Result
 
