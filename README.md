@@ -134,39 +134,47 @@ During training, epsilon is gradually reduced so that the agent initially explor
 import gymnasium as gym
 import numpy as np
 import matplotlib.pyplot as plt
-
-
 # -------------------------------------------------
 # Create FrozenLake Environment
 # -------------------------------------------------
 
-env = gym.make("FrozenLake-v1", is_slippery=False)
+custom_map = [
+    "FFFG",
+    "FHFH",
+    "FFFF",
+    "SFFF"
+]
 
-num_states = env.observation_space.n
-num_actions = env.action_space.n
+env = gym.make(
+    "FrozenLake-v1",
+    desc=custom_map,
+    is_slippery=False
+)
 
-
+start_state = 12
+goal_state = 3
 # -------------------------------------------------
 # Hyperparameters
 # -------------------------------------------------
 
-num_episodes = 10000
+num_episodes = 50000
 max_steps_per_episode = 100
 
-alpha = 0.1          # Learning rate
-gamma = 0.99         # Discount factor
+alpha = 0.1
+gamma = 0.99
 
-epsilon = 1.0        # Initial exploration rate
+epsilon = 1.0
 epsilon_min = 0.05
-epsilon_decay = 0.9995
-
+epsilon_decay = 0.9999
 
 # -------------------------------------------------
 # Initialize Q-table
 # -------------------------------------------------
 
-Q = np.zeros((num_states, num_actions))
+n_states = env.observation_space.n
+n_actions = env.action_space.n
 
+Q = np.zeros((n_states, n_actions))
 
 # -------------------------------------------------
 # Epsilon-Greedy Action Selection
@@ -175,14 +183,9 @@ Q = np.zeros((num_states, num_actions))
 def epsilon_greedy_action(state, epsilon):
 
     if np.random.random() < epsilon:
-        # Exploration
         return env.action_space.sample()
-
     else:
-        # Exploitation
         return np.argmax(Q[state])
-
-
 # -------------------------------------------------
 # SARSA Training
 # -------------------------------------------------
@@ -191,75 +194,51 @@ episode_rewards = []
 
 for episode in range(num_episodes):
 
-    state, info = env.reset()
+    state, _ = env.reset()
 
-    # Select initial action using epsilon-greedy policy
-    action = epsilon_greedy_action(state, epsilon)
+    action = epsilon_greedy_action(
+        state,
+        epsilon
+    )
 
     total_reward = 0
 
     for step in range(max_steps_per_episode):
 
-        # Take action
-        next_state, reward, terminated, truncated, info = env.step(action)
+        next_state, reward, terminated, truncated, _ = env.step(action)
 
         total_reward += reward
 
-        # Check whether episode has ended
-        done = terminated or truncated
-
-        if done:
-
-            # Terminal state has no future Q-value
-            td_target = reward
+        if terminated or truncated:
 
             Q[state, action] += alpha * (
-                td_target - Q[state, action]
+                reward - Q[state, action]
             )
 
             break
 
-        # Select next action using the same epsilon-greedy policy
         next_action = epsilon_greedy_action(
-            next_state, epsilon
+            next_state,
+            epsilon
         )
 
-        # SARSA TD target
-        td_target = reward + gamma * Q[next_state, next_action]
-
-        # SARSA Q-value update
+        # SARSA update
         Q[state, action] += alpha * (
-            td_target - Q[state, action]
+            reward
+            + gamma * Q[next_state, next_action]
+            - Q[state, action]
         )
 
-        # Move to next state and action
         state = next_state
         action = next_action
 
-    # Store episode reward
-    episode_rewards.append(total_reward)
-
-    # Decay epsilon
+    # Epsilon decay
     epsilon = max(
         epsilon_min,
         epsilon * epsilon_decay
     )
 
-
-# -------------------------------------------------
-# Calculate State-Value Function
-# -------------------------------------------------
-
-state_values = np.max(Q, axis=1)
-
-
-# -------------------------------------------------
-# Extract Learned Policy
-# -------------------------------------------------
-
-learned_policy = np.argmax(Q, axis=1)
-
-
+    episode_rewards.append(total_reward)
 # -------------------------------------------------
 # Display Functions
 # -------------------------------------------------
@@ -286,10 +265,16 @@ def print_policy(policy):
     print("\nLearned Policy:")
     print(policy_grid)
 
-
 # -------------------------------------------------
 # Output
 # -------------------------------------------------
+
+state_values = np.max(Q, axis=1)
+
+learned_policy = np.argmax(Q, axis=1)
+
+print("\nStart State:", start_state)
+print("Goal State:", goal_state)
 
 print("\nFinal Q-table:")
 print(np.round(Q, 3))
@@ -298,13 +283,16 @@ print_value_function(state_values)
 
 print_policy(learned_policy)
 
-average_reward = np.mean(episode_rewards[-1000:])
+average_reward = np.mean(
+    episode_rewards[-1000:]
+)
 
 print(
     "\nAverage reward over last 1000 episodes:",
     average_reward
 )
-
+print("Name: Mario Viofer J")
+print("Reg no:212223100032")
 
 # -------------------------------------------------
 # Plot Learning Curve
@@ -326,14 +314,16 @@ plt.title("SARSA Learning Curve - FrozenLake")
 plt.grid(True)
 plt.show()
 
-env.close()
+env.close()+
 ```
 
 ## Output
 
-<img width="667" height="680" alt="image" src="https://github.com/user-attachments/assets/ef840a86-5345-4243-b589-f8b38b17cc46" />
+<img width="555" height="639" alt="image" src="https://github.com/user-attachments/assets/0beba73a-9e50-4457-a647-d1209a85a3b3" />
 
-<img width="1027" height="582" alt="image" src="https://github.com/user-attachments/assets/5e8831a9-aac2-41bc-90ff-8db789f11fb2" />
+
+<img width="715" height="487" alt="image" src="https://github.com/user-attachments/assets/61b2f7ea-55fe-458c-8db0-37f9c08b2e29" />
+
 
 ## Result
 
